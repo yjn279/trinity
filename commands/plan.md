@@ -21,13 +21,13 @@ argument-hint: "<issue number(s), a short requirement, or a PR number or branch>
 
 すべての作業単位の計画を書き終えたら、各計画の要点（取り組む価値の判断・選んだ解釈・受け入れ基準・タスク）を示したうえで、1回の `AskUserQuestion` で作業単位ごとに「実装に進む」か「やらない」かを問う。
 
+## 後片付け
+
+「やらない」と選ばれた作業単位は、実装に進む作業単位を続ける前に、`/trinity:plan` が作ったブランチ・worktree・`RUN_DIR`・`backlog.tsv` の行を `git-flow` スキルに従って片付ける。すべて消えたときは `SESSION_DIR` も消す。まだ push していないので、リモートには触れない。既存の PR・ブランチ・作業場所を再利用した環境は、環境を片付けず `backlog.tsv` の行だけを外す。
+
 ## 実装
 
 「実装に進む」と選ばれた作業単位は、計画を書き直さず、`${CLAUDE_PLUGIN_ROOT}/commands/run.md` の「実行」以降（実装・評価・PR 作成・受け入れ・後片付け）をそのまま続ける。起動時の `--auto` は続きにも効く。
-
-## 後片付け
-
-「やらない」と選ばれた作業単位は、`/trinity:plan` が作ったブランチ・worktree・`RUN_DIR`・`backlog.tsv` の行を `git-flow` スキルに従って片付ける。すべて消えたときは `SESSION_DIR` も消す。まだ push していないので、リモートには触れない。既存の PR・ブランチ・作業場所を再利用した環境は片付けない。
 
 ## 報告
 
