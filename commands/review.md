@@ -7,7 +7,7 @@ argument-hint: "[--fix] [--auto] [<PR number or branch>...] [<additional require
 
 あなた（Orchestrator）の仕事は、すでにある実装（PR やブランチ）を Trinity の Evaluator で評価し、結果を報告し、`--fix` のときは修正まで、`--auto` のときは合格した PR のマージから後片付けまで行うことである。手順と用語は `${CLAUDE_PLUGIN_ROOT}/commands/run.md` に従い、ここでは重複して書かない。
 
-コードを書かない。Generator の起動と、コミット・push・PR のコメントは `--fix` のときだけ、PR のマージは `--auto` のときだけ行う。PR は作らない。設計確認と受け入れ確認の `AskUserQuestion` も使わない。
+コードを書かない。Generator の起動と、コミット・push・PR の作成やコメントは `--fix` のときだけ、PR のマージは `--auto` のときだけ行う。設計確認と受け入れ確認の `AskUserQuestion` も使わない。
 
 引数 `--auto` が有効になる条件と、要件に含めない扱いは、`${CLAUDE_PLUGIN_ROOT}/commands/run.md` の「設計」に従う。
 
@@ -29,15 +29,15 @@ PR 番号またはブランチ名を対象とする。省略したときは現�
 
 ## 修正
 
-`--fix` を付けたときに限り、評価を保存したあと、最も厳しい判定が `PASS` でなければ、保存した `eval-<k+1>.md` を最新の評価として（`fix.md` の k は k+1 に読み替える）、`${CLAUDE_PLUGIN_ROOT}/commands/fix.md` の「修正」と「PR 作成」に従って修正して PR へ反映する（準備は済んでいるので重ねない。PR は作らず、既存の PR があるときだけ反映する）。`PASS` なら修正しない。修正のあとの再評価は、`--auto` のときだけ次の「マージ」で行う。
+`--fix` を付けたときに限り、評価を保存したあと、最も厳しい判定が `PASS` でなければ、保存した `eval-<k+1>.md` を最新の評価として（`fix.md` の k は k+1 に読み替える）、`${CLAUDE_PLUGIN_ROOT}/commands/fix.md` の「修正」と「PR 作成」に従って修正して PR へ反映する（準備は済んでいるので重ねない。修正したときに限り、PR が無ければ作る）。`PASS` なら修正しない。修正のあとの再評価は、`--auto` のときだけ次の「マージ」で行う。
 
 ## マージ
 
 `--auto` のときに限り、修正のあと、報告の前に行う。`/trinity:fix` の `--auto` もこの段に従う。
 
 1. 最新の評価が記録した SHA が worktree の `HEAD` と違えば（修正でコミットが進んだとき）、「評価」に従い、そのとき最大の番号の次の番号で保存して評価し直す（保存済みの評価は飛ばさない）。
-2. 最新の評価の最も厳しい判定が `PASS` で、PR があれば、その PR を、評価したコミットの SHA を `gh pr merge --match-head-commit` に渡して `${CLAUDE_PLUGIN_ROOT}/commands/run.md` の「後片付け」に `--auto` として従い、マージと片付けを行う。PR の先頭が評価したコミットと違うときはマージが失敗するので、保護ルールを迂回せず残して報告する。
-3. `PASS` でないとき、または PR が無いときは、マージせずに報告する。
+2. 最新の評価の最も厳しい判定が `PASS` で、この時点で PR があれば（この段では PR を作らない）、その PR を、評価したコミットの SHA を `gh pr merge --match-head-commit` に渡して `${CLAUDE_PLUGIN_ROOT}/commands/run.md` の「後片付け」に `--auto` として従い、マージと片付けを行う。PR の先頭が評価したコミットと違うときはマージが失敗するので、保護ルールを迂回せず残して報告する。
+3. `PASS` でないとき、またはこの時点で PR が無いとき（修正しておらず、PR の無いブランチ）は、マージせずに報告する。
 
 ## 報告
 
